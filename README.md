@@ -1,4 +1,4 @@
-# ILYAS-SAHMOUDI — TP1 MERN Stack : gestion des étudiants (ESISA, module CMS S101)
+# gestion_etudiants_mern — TP1 MERN Stack : gestion des étudiants (ESISA, module CMS S101)
 
 Application MERN : API REST (Node.js, Express, MongoDB/Mongoose) + frontend React (Vite).
 
