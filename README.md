@@ -1,123 +1,80 @@
-# gestion_etudiants_mern — TP1 MERN Stack : gestion des étudiants (ESISA, module CMS S101)
+# Gestion des étudiants — application MERN
 
-Application MERN : API REST (Node.js, Express, MongoDB/Mongoose) + frontend React (Vite).
+Application web full-stack de gestion des étudiants, construite avec **MongoDB, Express, React et Node.js**.
+Elle expose une API REST (CRUD) et un système d'inscription / connexion avec mots de passe hachés.
+
+Projet réalisé dans le cadre du module CMS à l'ESISA (3e année, Ingénierie Logicielle).
+
+## Fonctionnalités
+
+- **CRUD des étudiants** : créer, lister, modifier et supprimer un étudiant (nom, email, âge)
+- **Inscription et connexion** des utilisateurs
+- **Sécurité des mots de passe** : hachage avec **bcrypt** (12 rounds) ; le mot de passe n'est jamais renvoyé par l'API, même haché
+- **Validation des entrées** : champs obligatoires, mot de passe d'au moins 8 caractères, email normalisé et unique
+- **Messages d'erreur génériques** à la connexion (« Identifiants incorrects ») pour ne pas révéler si un compte existe
+- **Codes HTTP adaptés** : 200, 201, 400, 401, 404, 409, 500
+- **Tests de l'API** avec une collection Postman
+- **Secrets hors du dépôt** : variables dans `.env` (ignoré par Git), seul `.env.example` est publié
+
+## Technologies
+
+| Partie | Outils |
+|---|---|
+| Backend | Node.js, Express, Mongoose, bcryptjs, dotenv, CORS |
+| Base de données | MongoDB Atlas |
+| Frontend | React 18, Vite |
+| Tests et outils | Postman, Git, nodemon |
+
+## API
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/api/test` | Vérifie que l'API répond |
+| GET | `/api/etudiants` | Liste des étudiants |
+| POST | `/api/etudiants` | Crée un étudiant |
+| PUT | `/api/etudiants/:id` | Modifie un étudiant |
+| DELETE | `/api/etudiants/:id` | Supprime un étudiant |
+| POST | `/api/auth/register` | Inscription (mot de passe haché) |
+| POST | `/api/auth/login` | Connexion |
 
 ## Structure
 
 ```
-gestion-etudiants/
-├── backend/
-│   ├── models/Etudiant.js
-│   ├── models/Utilisateur.js
-│   ├── server.js
-│   ├── package.json
-│   └── .env.example        (modèle du .env, à copier)
-├── frontend/               (React + Vite)
-├── postman/                (collection à importer dans Postman)
-├── .gitignore
-├── README.md
-└── REPONSES.md             (réponses aux 10 questions de compréhension)
+backend/
+  models/Etudiant.js      schéma Mongoose des étudiants
+  models/Utilisateur.js   schéma des utilisateurs (hash du mot de passe)
+  server.js               serveur Express, routes et connexion MongoDB
+  .env.example            modèle de configuration
+frontend/                 interface React (Vite)
+postman/                  collection de tests de l'API
 ```
 
-## 1. Installation
+## Lancer le projet
 
-Prérequis : Node.js LTS, Git, Postman, un compte MongoDB Atlas.
+Prérequis : Node.js (LTS) et une base MongoDB (Atlas ou locale).
 
 ```bash
+# Backend
 cd backend
 npm install
+cp .env.example .env      # puis renseigner MONGO_URI
+npm run dev               # http://localhost:5000
 
-cd ../frontend
-npm install
-```
-
-## 2. Configurer MongoDB Atlas
-
-1. Crée un compte sur https://www.mongodb.com/atlas, puis un cluster gratuit (M0).
-2. **Database Access** : crée un utilisateur de base de données (nom + mot de passe **alphanumérique**, sans `@ # / :`).
-3. **Network Access** : ajoute ton adresse IP (pour un TP, `0.0.0.0/0` est acceptable ; jamais en production).
-4. **Connect > Drivers** : copie la chaîne `mongodb+srv://...`.
-5. Dans `backend/`, copie `.env.example` en `.env` :
-   ```bash
-   cp .env.example .env        # Windows : copy .env.example .env
-   ```
-6. Ouvre `.env` et remplace `UTILISATEUR`, `MOT_DE_PASSE` et `VOTRE_CLUSTER` par tes vraies valeurs. Garde `/gestion-etudiants` à la fin (nom de la base).
-
-## 3. Lancer le projet (2 terminaux)
-
-Terminal 1 — backend :
-```bash
-cd backend
-npm run dev
-```
-Tu dois voir : `MongoDB est connecté` puis `Serveur lancé sur le port 5000`.
-
-Terminal 2 — frontend :
-```bash
+# Frontend (dans un autre terminal)
 cd frontend
-npm run dev
-```
-Ouvre http://localhost:5173.
-
-## 4. Tester avec Postman
-
-Importe `postman/gestion-etudiants.postman_collection.json` (Import > fichier).
-Ordre conseillé :
-
-| # | Requête | Résultat attendu |
-|---|---|---|
-| 1 | GET /api/test | 200 + `{"message":"L'API fonctionne correctement"}` |
-| 2 | POST /api/etudiants | 201 + document avec `_id` |
-| 3 | GET /api/etudiants | 200 + liste |
-| 4 | PUT /api/etudiants/ID | 200 + document modifié (copie l'`_id` du POST dans la variable `id` de la collection) |
-| 5 | DELETE /api/etudiants/ID | 200 + « Étudiant supprimé » |
-| 6 | POST /api/auth/register | 201, sans mot de passe dans la réponse |
-| 7 | POST /api/auth/login | 200 « Connexion réussie » |
-| 8 | login avec un mauvais mot de passe | 401 |
-
-Tests d'erreur à faire aussi (utiles pour la note) : même email deux fois (400 sur étudiants, 409 sur register), mot de passe de moins de 8 caractères (400), `_id` inexistant (404).
-Prends une capture d'écran de chaque test pour ton rendu.
-
-## 5. Vérifier le hachage dans Atlas
-
-Atlas > Database > Browse Collections > base `gestion-etudiants` > collection `utilisateurs`.
-Le champ `password` doit ressembler à `$2a$12$...` (60 caractères), jamais au mot de passe saisi. Capture d'écran à joindre.
-
-## 6. Git : faire des commits explicites
-
-Depuis la racine `gestion-etudiants/` :
-
-```bash
-git init
-git config user.name "Ton Nom"
-git config user.email "ton@email.com"
-git status          # vérifie que .env et node_modules n'apparaissent PAS
-git add .
-git commit -m "Creation du serveur et des routes CRUD"
-git log --oneline
+npm install
+npm run dev               # http://localhost:5173
 ```
 
-Pour avoir un historique qui montre ta progression, tu peux faire plusieurs commits (ex. : « Initialisation du projet », « Connexion MongoDB », « Routes CRUD étudiants », « Inscription et connexion avec bcrypt », « Frontend React »).
+Pour tester l'API, importer `postman/gestion-etudiants.postman_collection.json` dans Postman.
 
-## 7. Publier sur GitHub sans exposer les secrets
+## Améliorations prévues
 
-1. Sur https://github.com, crée un dépôt **vide** (sans README ni .gitignore).
-2. Puis :
-   ```bash
-   git branch -M main
-   git remote add origin https://github.com/TON_PSEUDO/ILYAS-SAHMOUDI.git
-   git push -u origin main
-   ```
-3. Sur la page GitHub du dépôt, vérifie que `.env` et `node_modules` n'y sont pas. Seul `.env.example` (sans vrais identifiants) doit être visible.
-4. Si un secret a été publié par erreur : change immédiatement le mot de passe de l'utilisateur Atlas.
+- Limitation du nombre de tentatives de connexion (protection contre le brute force)
+- Authentification par JWT et routes protégées
+- CORS restreint au domaine du frontend et en-têtes de sécurité (Helmet)
 
-## 8. Erreurs fréquentes
+## Auteur
 
-| Erreur | Cause probable |
-|---|---|
-| `MongooseServerSelectionError` | Ton IP n'est pas autorisée dans Network Access |
-| `bad auth` / `Authentication failed` | Mauvais utilisateur ou mot de passe dans `MONGO_URI` |
-| `req.body` est `undefined` | Body Postman pas en raw > JSON, ou `express.json()` absent |
-| `EADDRINUSE` | Le port 5000 est déjà utilisé : ferme l'autre terminal |
-| Erreur CORS dans la console du navigateur | Le frontend ne tourne pas sur http://localhost:5173 |
-| Liste vide sur la page React | Aucun étudiant créé : fais d'abord un POST dans Postman |
+**Ilyas Sahmoudi** — étudiant en Ingénierie Logicielle à l'ESISA (Fès)
+[GitHub](https://github.com/ilyas-sahmoudi) · [LinkedIn](https://www.linkedin.com/in/ilyas-sahmoudi-a7574a451)
