@@ -77,4 +77,4 @@ Pour tester l'API, importer `postman/gestion-etudiants.postman_collection.json` 
 ## Auteur
 
 **Ilyas Sahmoudi** — étudiant en Ingénierie Logicielle à l'ESISA (Fès)
-[GitHub](https://github.com/ilyas-sahmoudi) · [LinkedIn](https://www.linkedin.com/in/ilyas-sahmoudi-a7574a451)
+[GitHub](https://github.com/ilyas-sahmoudi) · [LinkedIn](https://www.linkedin.com/in/ilyas-sahmoudi)
